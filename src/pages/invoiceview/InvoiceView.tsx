@@ -213,6 +213,7 @@ export default function InvoiceView() {
     .filter(s => s.total > 0);
   
   const deliveryCharge = safeNumber(order.delivery_charge);
+  const discountAmount = safeNumber(order.discount_amount);
 
   const businessName = "जय महाराष्ट्र मसाले";
   const branchName = "(करी रोड)";
@@ -402,6 +403,13 @@ export default function InvoiceView() {
                     <tr className="border-b border-black">
                       <td className="border-r-2 border-black px-3 py-2 text-right">डिलीव्हरी फी (Delivery Fee)</td>
                       <td className="px-3 py-2 text-right">{deliveryCharge.toFixed(0)}</td>
+                    </tr>
+                  )}
+
+                  {discountAmount > 0 && (
+                    <tr className="border-b border-black">
+                      <td className="border-r-2 border-black px-3 py-2 text-right">सवलत (Discount)</td>
+                      <td className="px-3 py-2 text-right">-{discountAmount.toFixed(0)}</td>
                     </tr>
                   )}
 

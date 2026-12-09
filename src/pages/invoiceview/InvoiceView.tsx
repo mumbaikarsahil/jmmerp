@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import QRCode from "react-qr-code";
+import { formatCartWeight } from "@/utils/formatWeight";
 import {
   Phone, CheckCircle2, Download, ExternalLink, Printer, Loader2
 } from "lucide-react";
@@ -34,24 +35,7 @@ const getNormalizedQtyForCost = (qty: number, displayUnit: string, dbBaseUnit: s
   return qty;
 };
 
-const formatCartWeight = (qty: number, unit: string, customSize?: string) => {
-  const u1 = normalizeUnitStr(unit);
-  const u2 = normalizeUnitStr(customSize || "");
-  
-  const effectiveUnit = u1.match(/^([\d.]+)\s*(kg|g|gm|gram|l|ml)$/i) ? u1 : (u2.match(/^([\d.]+)\s*(kg|g|gm|gram|l|ml)$/i) ? u2 : u1);
-  const match = effectiveUnit.match(/^([\d.]+)\s*(kg|g|gm|gram|l|ml)$/i);
-  
-  if (match) {
-     if (qty > 1) return `${qty} x ${effectiveUnit}`;
-     return effectiveUnit;
-  }
 
-  if (effectiveUnit === 'piece' || effectiveUnit === 'nug' || effectiveUnit === 'pcs' || effectiveUnit === 'pc') return `${qty} pc`;
-  if (effectiveUnit === 'kg' && qty < 1) return `${Math.round(qty * 1000)} g`;
-  if (effectiveUnit === 'g' && qty >= 1000) return `${(qty / 1000).toFixed(2)} kg`;
-  
-  return `${qty} ${effectiveUnit}`;
-};
 
 export default function InvoiceView() {
   const { id } = useParams();
@@ -90,7 +74,7 @@ export default function InvoiceView() {
           items ( item_name, base_unit, item_type, selling_price, size ),
           order_item_ingredients (
             custom_quantity, unit,
-            items ( item_name, selling_price, base_unit, item_type )
+            items ( item_name, selling_price, base_unit, item_type, size )
           )
         `)
         .eq("order_id", currentOrder.id);
@@ -347,7 +331,7 @@ export default function InvoiceView() {
                                  <span className="text-black font-bold">{ingObj?.item_name || "Spice"}</span>
                                </td>
                                <td className="border-r-2 border-black px-3 py-2 text-center align-middle whitespace-nowrap">
-                                 {formatCartWeight(ing.custom_quantity, ing.unit)}
+                                 {formatCartWeight(ing.custom_quantity, ing.unit, ingObj?.size, ingObj?.item_name)}
                                  {givenTag && <div className="text-[11px] mt-1 text-zinc-600">{givenTag}</div>}
                                </td>
                                <td className="px-3 py-2 text-right align-middle">
@@ -367,7 +351,7 @@ export default function InvoiceView() {
                                 <span className="text-black font-bold">{item.items?.item_name || "Unknown Item"}{sizeStr}</span>
                               </td>
                               <td className="border-r-2 border-black px-3 py-2 text-center align-middle whitespace-nowrap">
-                                {formatCartWeight(Math.abs(item.quantity), printUnit, item.items?.size)}
+                                {formatCartWeight(Math.abs(item.quantity), printUnit, item.items?.size, item.items?.item_name)}
                                 {givenTag && <div className="text-[11px] mt-1 text-zinc-600">{givenTag}</div>}
                               </td>
                               <td className="px-3 py-2 text-right align-middle">
